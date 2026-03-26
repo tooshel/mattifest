@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile · Mattifest</title>
+  <link rel="stylesheet" href="/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="/" class="logo">🎉 matti<span>fest</span></a>
+    <nav class="header-nav">
+      <a href="/" class="nav-link">← Events</a>
+      <a href="/calendar.html" class="nav-link">Calendar</a>
+      <button id="themeToggle" class="theme-btn" title="Toggle light/dark mode"></button>
+    </nav>
+  </div>
+</header>
+
+<main class="profile-main">
+
+  <div id="message" class="message" style="display:none"></div>
+
+  <!-- Push Notifications -->
+  <div class="profile-section">
+    <h2>Push Notifications</h2>
+    <div id="pushSection" class="push-row">
+      <button id="pushToggle" class="btn btn-primary">Enable Push Notifications</button>
+      <span id="pushStatus" class="push-status disabled">○ Disabled</span>
+    </div>
+    <p style="margin-top:.75rem;font-size:.8rem;color:var(--text3)">
+      Get notified automatically when new parties are scraped (runs every hour).
+    </p>
+  </div>
+
+  <!-- Event Data Backup -->
+  <div class="profile-section">
+    <h2>Event Data</h2>
+    <p style="font-size:.825rem;color:var(--text3);margin-bottom:1rem">
+      Backup all scraped party data from the server database.
+    </p>
+    <div class="data-actions">
+      <div class="data-row">
+        <div class="data-row-label">
+          Export Events
+          <small>Download all parties currently in the database</small>
+        </div>
+        <button id="exportEventsBtn" class="btn btn-secondary">Export Events</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Management -->
+  <div class="profile-section">
+    <h2>My Data</h2>
+    <p style="font-size:.825rem;color:var(--text3);margin-bottom:1rem">
+      Your party states (Interested, Registered, Skip) are stored in this browser only.
+      Export to back them up or transfer to another browser.
+    </p>
+    <div class="data-actions">
+      <div class="data-row">
+        <div class="data-row-label">
+          Export
+          <small>Download all your states as a JSON file</small>
+        </div>
+        <button id="exportBtn" class="btn btn-secondary">Export JSON</button>
+      </div>
+      <div class="data-row">
+        <div class="data-row-label">
+          Import
+          <small>Restore states from a previously exported file</small>
+        </div>
+        <button id="importBtn" class="btn btn-secondary">Import JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      </div>
+      <div class="data-row">
+        <div class="data-row-label">
+          Reset
+          <small>Clear all your states — everything becomes "New"</small>
+        </div>
+        <button id="resetBtn" class="btn btn-danger">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="profile-section">
+    <h2>Stats</h2>
+    <div class="stats-grid">
+      <div class="stat-card s-total">
+        <div class="stat-num" id="stat-total">—</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-card s-new">
+        <div class="stat-num" id="stat-new">—</div>
+        <div class="stat-label">New</div>
+      </div>
+      <div class="stat-card s-interested">
+        <div class="stat-num" id="stat-interested">—</div>
+        <div class="stat-label">Interested</div>
+      </div>
+      <div class="stat-card s-registered">
+        <div class="stat-num" id="stat-registered">—</div>
+        <div class="stat-label">Registered</div>
+      </div>
+      <div class="stat-card s-confirmed">
+        <div class="stat-num" id="stat-confirmed">—</div>
+        <div class="stat-label">Confirmed</div>
+      </div>
+      <div class="stat-card s-skip">
+        <div class="stat-num" id="stat-skip">—</div>
+        <div class="stat-label">Skipping</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="/profile.js"></script>
+</body>
+</html>

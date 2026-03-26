@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mattifest</title>
+  <link rel="stylesheet" href="/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="/" class="logo">🎉 matti<span>fest</span></a>
+    <nav class="header-nav">
+      <a href="/calendar.html" class="nav-link">Calendar</a>
+      <a href="/profile.html" class="nav-link">Profile</a>
+      <button id="themeToggle" class="theme-btn" title="Toggle light/dark mode"></button>
+      <button id="bellBtn" class="bell-btn" title="Enable push notifications">🔔</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+  <div class="controls">
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-filter="all">
+        All <span class="badge" id="count-all">0</span>
+      </button>
+      <button class="filter-btn" data-filter="new">
+        New <span class="badge new" id="count-new">0</span>
+      </button>
+      <button class="filter-btn" data-filter="interested">
+        Interested <span class="badge interested" id="count-interested">0</span>
+      </button>
+      <button class="filter-btn" data-filter="registered">
+        Registered <span class="badge registered" id="count-registered">0</span>
+      </button>
+      <button class="filter-btn" data-filter="confirmed">
+        Confirmed <span class="badge confirmed" id="count-confirmed">0</span>
+      </button>
+      <button class="filter-btn" data-filter="skip">
+        Skip <span class="badge skip" id="count-skip">0</span>
+      </button>
+    </div>
+    <div class="controls-right">
+      <select id="sortSelect" class="sort-select">
+        <option value="listed_desc">Listed Date ↓</option>
+        <option value="first_seen">First Seen ↓</option>
+        <option value="date_asc">Event Date ↑</option>
+        <option value="date_desc">Event Date ↓</option>
+      </select>
+      <input type="search" id="searchInput" class="search-input" placeholder="Search…">
+    </div>
+  </div>
+
+  <div id="partyList" class="party-list">
+    <div class="empty-state" id="emptyState">
+      <p>No parties found yet.</p>
+      <p class="muted">Scraper runs every hour. You can trigger it manually below.</p>
+      <button id="scrapeNowBtn" class="scrape-btn">Scrape Now</button>
+    </div>
+  </div>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

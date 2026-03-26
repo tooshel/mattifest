@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar · Mattifest</title>
+  <link rel="stylesheet" href="/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="/" class="logo">🎉 matti<span>fest</span></a>
+    <nav class="header-nav">
+      <a href="/" class="nav-link">← Events</a>
+      <a href="/profile.html" class="nav-link">Profile</a>
+      <button id="themeToggle" class="theme-btn" title="Toggle light/dark mode"></button>
+    </nav>
+  </div>
+</header>
+
+<main class="cal-page-main">
+  <div id="calendarContainer">
+    <p style="color:var(--text3);font-size:.875rem">Loading…</p>
+  </div>
+</main>
+
+<script src="/calendar.js"></script>
+</body>
+</html>
