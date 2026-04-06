@@ -60,7 +60,8 @@ function parseTimeRange(str) {
 
 // ── Calendar ──────────────────────────────────────────────────────────────────
 let allParties    = [];
-let calendarFilter = 'all';
+const ALL_STATES  = ['new', 'interested', 'registered', 'confirmed', 'skip'];
+let activeFilters = new Set(ALL_STATES);
 
 function renderCalendar() {
   const container = document.getElementById('calendarContainer');
@@ -81,24 +82,20 @@ function renderCalendar() {
   const counts = { all: allEvs.length, new: 0, interested: 0, registered: 0, confirmed: 0, skip: 0 };
   for (const e of allEvs) counts[e.state] = (counts[e.state] || 0) + 1;
 
-  // Filter bar
-  const filterLabels = ['all', 'new', 'interested', 'registered', 'confirmed', 'skip'];
+  // Filter bar — each button independently toggleable
   let filterHtml = `<div class="cal-filters">`;
-  for (const f of filterLabels) {
-    const active = calendarFilter === f ? ' active' : '';
+  for (const f of ALL_STATES) {
+    const active = activeFilters.has(f) ? ' active' : '';
     const label  = f.charAt(0).toUpperCase() + f.slice(1);
     filterHtml += `<button class="cal-filter-btn${active}" data-calfilter="${f}">${label} <span class="cal-fbadge">${counts[f] ?? 0}</span></button>`;
   }
   filterHtml += `</div>`;
 
   // Apply filter
-  const evs = calendarFilter === 'all' ? allEvs : allEvs.filter(e => e.state === calendarFilter);
+  const evs = allEvs.filter(e => activeFilters.has(e.state));
 
   if (!evs.length) {
-    const msg = calendarFilter === 'all'
-      ? 'No events with date/time info yet — try scraping first.'
-      : `No ${calendarFilter} events.`;
-    container.innerHTML = filterHtml + `<p style="color:var(--text3);font-size:.9rem;margin-top:1rem">${msg}</p>`;
+    container.innerHTML = filterHtml + `<p style="color:var(--text3);font-size:.9rem;margin-top:1rem">No events match the selected filters.</p>`;
     wireFilters(container);
     return;
   }
@@ -200,7 +197,14 @@ function renderCalendar() {
 function wireFilters(container) {
   container.querySelectorAll('.cal-filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      calendarFilter = btn.dataset.calfilter;
+      const f = btn.dataset.calfilter;
+      if (activeFilters.has(f)) {
+        activeFilters.delete(f);
+      } else {
+        activeFilters.add(f);
+      }
+      // If everything deselected, reset to all
+      if (activeFilters.size === 0) ALL_STATES.forEach(s => activeFilters.add(s));
       renderCalendar();
     });
   });
