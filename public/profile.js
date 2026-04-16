@@ -9,7 +9,7 @@ function stripUtmParams(url) {
     return u.searchParams.size === 0 ? (u.origin + u.pathname + u.hash) : u.toString();
   } catch { return url; }
 }
-const VALID_STATES = ['new', 'interested', 'registered', 'confirmed', 'skip'];
+const VALID_STATES = ['new', 'interested', 'registered', 'confirmed', 'waitlisted', 'denied', 'skip'];
 
 function getStates() {
   try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { return {}; }
@@ -110,17 +110,19 @@ async function loadStats() {
   } catch { /* server may not be up */ }
 
   const states = getStates();
-  const counts = { interested: 0, registered: 0, confirmed: 0, skip: 0 };
+  const counts = { interested: 0, registered: 0, confirmed: 0, waitlisted: 0, denied: 0, skip: 0 };
   for (const v of Object.values(states)) {
     if (counts[v] !== undefined) counts[v]++;
   }
-  const newCount = total - counts.interested - counts.registered - counts.confirmed - counts.skip;
+  const newCount = total - counts.interested - counts.registered - counts.confirmed - counts.waitlisted - counts.denied - counts.skip;
 
   document.getElementById('stat-total').textContent      = total;
   document.getElementById('stat-new').textContent        = Math.max(0, newCount);
   document.getElementById('stat-interested').textContent = counts.interested;
   document.getElementById('stat-registered').textContent = counts.registered;
   document.getElementById('stat-confirmed').textContent  = counts.confirmed;
+  document.getElementById('stat-waitlisted').textContent = counts.waitlisted;
+  document.getElementById('stat-denied').textContent     = counts.denied;
   document.getElementById('stat-skip').textContent       = counts.skip;
 }
 

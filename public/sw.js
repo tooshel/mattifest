@@ -1,4 +1,4 @@
-const CACHE = 'mattifest-v2';
+const CACHE = 'mattifest-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -24,10 +24,11 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = event.notification.data?.url ?? '/';
+  // Build absolute URL using the SW's own origin so it works through any tunnel
+  const target = new URL(event.notification.data?.url ?? '/', self.location.origin).href;
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(all => {
-      const existing = all.find(c => new URL(c.url).pathname === target);
+      const existing = all.find(c => c.url.startsWith(self.location.origin));
       if (existing) return existing.focus();
       return clients.openWindow(target);
     })

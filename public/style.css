@@ -21,8 +21,10 @@
   --new:        #4285F4;   /* Google Blue   */
   --interested: #FBBC05;   /* Google Yellow */
   --registered: #34A853;   /* Google Green  */
-  --confirmed:  #00BCD4;   /* Material Cyan */
-  --skip:       #EA4335;   /* Google Red    */
+  --confirmed:  #00BCD4;   /* Material Cyan      */
+  --waitlisted: #FF9800;   /* Material Orange    */
+  --denied:     #78909C;   /* Material Blue-Grey */
+  --skip:       #EA4335;   /* Google Red         */
 
   /* Text */
   --text:  #f9fafb;
@@ -186,6 +188,8 @@ a { color: inherit; text-decoration: none; }
 .badge.interested { background: var(--interested); color: #1a1a1a; }
 .badge.registered { background: var(--registered); color: #fff; }
 .badge.confirmed  { background: var(--confirmed);  color: #fff; }
+.badge.waitlisted { background: var(--waitlisted); color: #fff; }
+.badge.denied     { background: var(--denied);     color: #fff; }
 .badge.skip       { background: var(--skip);       color: #fff; }
 
 .controls-right { display: flex; gap: 0.5rem; align-items: center; }
@@ -223,6 +227,8 @@ a { color: inherit; text-decoration: none; }
 .party-card.state-interested { border-left-color: var(--interested); }
 .party-card.state-registered { border-left-color: var(--registered); }
 .party-card.state-confirmed  { border-left-color: var(--confirmed); }
+.party-card.state-waitlisted { border-left-color: var(--waitlisted); }
+.party-card.state-denied     { border-left-color: var(--denied); opacity: 0.6; }
 .party-card.state-skip       { border-left-color: var(--skip); opacity: 0.6; }
 
 .card-top {
@@ -263,8 +269,10 @@ a { color: inherit; text-decoration: none; }
 .state-badge-new        { background: rgba(66,133,244,0.15);  color: var(--new);       border: 1px solid rgba(66,133,244,0.35);  }
 .state-badge-interested { background: rgba(251,188,5,0.15);   color: var(--interested);border: 1px solid rgba(251,188,5,0.35);   }
 .state-badge-registered { background: rgba(52,168,83,0.15);   color: var(--registered);border: 1px solid rgba(52,168,83,0.35);   }
-.state-badge-confirmed  { background: rgba(0,188,212,0.15);   color: var(--confirmed); border: 1px solid rgba(0,188,212,0.35);   }
-.state-badge-skip       { background: rgba(234,67,53,0.12);   color: var(--skip);      border: 1px solid rgba(234,67,53,0.3);    }
+.state-badge-confirmed  { background: rgba(0,188,212,0.15);   color: var(--confirmed);  border: 1px solid rgba(0,188,212,0.35);   }
+.state-badge-waitlisted { background: rgba(255,152,0,0.15);   color: var(--waitlisted); border: 1px solid rgba(255,152,0,0.35);   }
+.state-badge-denied     { background: rgba(120,144,156,0.15); color: var(--denied);     border: 1px solid rgba(120,144,156,0.35); }
+.state-badge-skip       { background: rgba(234,67,53,0.12);   color: var(--skip);       border: 1px solid rgba(234,67,53,0.3);    }
 
 /* Card footer */
 .card-bottom {
@@ -424,8 +432,10 @@ a { color: inherit; text-decoration: none; }
 .stat-card.s-new        { border-color: rgba(66,133,244,0.25); }  .stat-card.s-new        .stat-num { color: var(--new);       }
 .stat-card.s-interested { border-color: rgba(251,188,5,0.25);  }  .stat-card.s-interested .stat-num { color: var(--interested);}
 .stat-card.s-registered { border-color: rgba(52,168,83,0.25);  }  .stat-card.s-registered .stat-num { color: var(--registered);}
-.stat-card.s-confirmed  { border-color: rgba(0,188,212,0.25);  }  .stat-card.s-confirmed  .stat-num { color: var(--confirmed); }
-.stat-card.s-skip       { border-color: rgba(234,67,53,0.25);  }  .stat-card.s-skip       .stat-num { color: var(--skip);      }
+.stat-card.s-confirmed  { border-color: rgba(0,188,212,0.25);  }  .stat-card.s-confirmed  .stat-num { color: var(--confirmed);  }
+.stat-card.s-waitlisted { border-color: rgba(255,152,0,0.25);  }  .stat-card.s-waitlisted .stat-num { color: var(--waitlisted); }
+.stat-card.s-denied     { border-color: rgba(120,144,156,0.25);}  .stat-card.s-denied     .stat-num { color: var(--denied);     }
+.stat-card.s-skip       { border-color: rgba(234,67,53,0.25);  }  .stat-card.s-skip       .stat-num { color: var(--skip);       }
 
 .message {
   padding: 0.75rem 1rem;
@@ -465,8 +475,19 @@ a { color: inherit; text-decoration: none; }
 .cal-filter-btn[data-calfilter="new"].active        { border-color: var(--new);        background: rgba(66,133,244,0.12); }
 .cal-filter-btn[data-calfilter="interested"].active { border-color: var(--interested); background: rgba(251,188,5,0.12); }
 .cal-filter-btn[data-calfilter="registered"].active { border-color: var(--registered); background: rgba(52,168,83,0.12); }
-.cal-filter-btn[data-calfilter="confirmed"].active  { border-color: var(--confirmed);  background: rgba(0,188,212,0.12); }
-.cal-filter-btn[data-calfilter="skip"].active       { border-color: var(--skip);       background: rgba(234,67,53,0.1); }
+.cal-filter-btn[data-calfilter="confirmed"].active  { border-color: var(--confirmed);  background: rgba(0,188,212,0.12);   }
+.cal-filter-btn[data-calfilter="waitlisted"].active { border-color: var(--waitlisted); background: rgba(255,152,0,0.12);   }
+.cal-filter-btn[data-calfilter="denied"].active     { border-color: var(--denied);     background: rgba(120,144,156,0.12); }
+.cal-filter-btn[data-calfilter="skip"].active       { border-color: var(--skip);       background: rgba(234,67,53,0.1);    }
+/* Map filter buttons — same colors, inactive buttons dim out */
+.cal-filter-btn[data-mapfilter]:not(.active) { opacity: 0.35; }
+.cal-filter-btn[data-mapfilter="new"].active        { border-color: var(--new);        background: rgba(66,133,244,0.12); }
+.cal-filter-btn[data-mapfilter="interested"].active { border-color: var(--interested); background: rgba(251,188,5,0.12); }
+.cal-filter-btn[data-mapfilter="registered"].active { border-color: var(--registered); background: rgba(52,168,83,0.12); }
+.cal-filter-btn[data-mapfilter="confirmed"].active  { border-color: var(--confirmed);  background: rgba(0,188,212,0.12);   }
+.cal-filter-btn[data-mapfilter="waitlisted"].active { border-color: var(--waitlisted); background: rgba(255,152,0,0.12);   }
+.cal-filter-btn[data-mapfilter="denied"].active     { border-color: var(--denied);     background: rgba(120,144,156,0.12); }
+.cal-filter-btn[data-mapfilter="skip"].active       { border-color: var(--skip);       background: rgba(234,67,53,0.1);    }
 .cal-fbadge {
   background: var(--bg);
   border-radius: 20px;
@@ -539,8 +560,10 @@ a { color: inherit; text-decoration: none; }
 .cal-event.state-new        { background: rgba(66,133,244,0.15);  border-left-color: var(--new);       }
 .cal-event.state-interested { background: rgba(251,188,5,0.15);   border-left-color: var(--interested);}
 .cal-event.state-registered { background: rgba(52,168,83,0.15);   border-left-color: var(--registered);}
-.cal-event.state-confirmed  { background: rgba(0,188,212,0.15);   border-left-color: var(--confirmed); }
-.cal-event.state-skip       { background: rgba(234,67,53,0.08);   border-left-color: var(--skip);      opacity: 0.5; }
+.cal-event.state-confirmed  { background: rgba(0,188,212,0.15);   border-left-color: var(--confirmed);  }
+.cal-event.state-waitlisted { background: rgba(255,152,0,0.15);   border-left-color: var(--waitlisted); }
+.cal-event.state-denied     { background: rgba(120,144,156,0.1);  border-left-color: var(--denied);     opacity: 0.5; }
+.cal-event.state-skip       { background: rgba(234,67,53,0.08);   border-left-color: var(--skip);       opacity: 0.5; }
 .cal-evt-title {
   font-size: 0.62rem;
   font-weight: 600;
@@ -588,8 +611,81 @@ a { color: inherit; text-decoration: none; }
 .cal-legend-item.ln-new::before        { background: var(--new);       }
 .cal-legend-item.ln-interested::before { background: var(--interested);}
 .cal-legend-item.ln-registered::before { background: var(--registered);}
-.cal-legend-item.ln-confirmed::before  { background: var(--confirmed); }
-.cal-legend-item.ln-skip::before       { background: var(--skip);      }
+.cal-legend-item.ln-confirmed::before  { background: var(--confirmed);  }
+.cal-legend-item.ln-waitlisted::before { background: var(--waitlisted); }
+.cal-legend-item.ln-denied::before     { background: var(--denied);     }
+.cal-legend-item.ln-skip::before       { background: var(--skip);       }
+
+/* ── Map page ──────────────────────────────────────────────────────────────── */
+.map-page-main { display: flex; flex-direction: column; height: calc(100vh - 53px); }
+.map-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0.4rem 1rem;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.map-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  padding: 0.2rem 0;
+}
+.map-toolbar-row + .map-toolbar-row { border-top: 1px solid var(--border); }
+/* Day filter buttons */
+.cal-filter-btn[data-mapday]:not(.active) { opacity: 0.4; }
+.cal-filter-btn[data-mapday].active { background: var(--bg3); border-color: var(--border2); color: var(--text); }
+.map-status { font-size: 0.75rem; color: var(--text3); margin-left: auto; white-space: nowrap; }
+#map { flex: 1; }
+
+/* Leaflet popup overrides */
+.leaflet-popup-content-wrapper {
+  background: var(--bg2) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4) !important;
+}
+.leaflet-popup-tip { background: var(--bg2) !important; }
+.leaflet-popup-content { margin: 10px 12px !important; }
+
+.map-popup-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 0.4rem; line-height: 1.3; }
+.map-popup-meta  { font-size: 0.75rem; color: var(--text2); margin-bottom: 0.2rem; }
+.map-popup-actions { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
+.map-state-select {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.4rem;
+  cursor: pointer;
+  flex: 1;
+}
+.map-popup-rsvp {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--g-blue);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.map-popup-rsvp:hover { text-decoration: underline; }
+.map-geocode-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.map-geocode-btn:hover { border-color: var(--g-blue); color: var(--text); }
+.map-geocode-btn:disabled { opacity: 0.5; cursor: default; }
 
 /* ── Responsive ────────────────────────────────────────────────────────────── */
 @media (max-width: 600px) {

@@ -97,7 +97,9 @@ export async function scrapeParties() {
     const title = linkClone.text().replace(/\s+/g, ' ').trim();
     const rsvpUrl = linkEl.attr('href') || null;
 
-    const location = $(cells[3]).text().trim();
+    const locationEl = $(cells[3]).clone();
+    locationEl.find('br').replaceWith(', ');
+    const location = locationEl.text().replace(/,\s*,/g, ',').replace(/\s+/g, ' ').trim();
     const listedDate = cells.length >= 5 ? $(cells[4]).text().trim() : '';
 
     if (!title) return;

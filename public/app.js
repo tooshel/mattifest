@@ -9,7 +9,7 @@ function stripUtmParams(url) {
 }
 
 // ── State Management ──────────────────────────────────────────────────────────
-const STATES = ['new', 'interested', 'registered', 'confirmed', 'skip'];
+const STATES = ['new', 'interested', 'registered', 'confirmed', 'waitlisted', 'denied', 'skip'];
 const LS_KEY = 'partyStates';
 
 function getStates() {
@@ -46,9 +46,11 @@ function formatDate(dateStr) {
 function formatFirstSeen(iso) {
   if (!iso) return '';
   const d = new Date(iso);
-  const diffDays = Math.floor((Date.now() - d) / 86400000);
-  if (diffDays === 0) return 'Today ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-  if (diffDays === 1) return 'Yesterday';
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yestStart  = new Date(+todayStart - 86400000);
+  if (d >= todayStart) return 'Today ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  if (d >= yestStart)  return 'Yesterday';
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
@@ -89,7 +91,7 @@ function setupThemeToggle() {
 // ── Counts & Badge ─────────────────────────────────────────────────────────────
 function updateCounts() {
   const states = getStates();
-  const counts = { all: allParties.length, new: 0, interested: 0, registered: 0, confirmed: 0, skip: 0 };
+  const counts = { all: allParties.length, new: 0, interested: 0, registered: 0, confirmed: 0, waitlisted: 0, denied: 0, skip: 0 };
   for (const p of allParties) {
     const s = states[p.url] ?? 'new';
     counts[s] = (counts[s] || 0) + 1;
@@ -99,6 +101,8 @@ function updateCounts() {
   document.getElementById('count-interested').textContent = counts.interested;
   document.getElementById('count-registered').textContent = counts.registered;
   document.getElementById('count-confirmed').textContent  = counts.confirmed;
+  document.getElementById('count-waitlisted').textContent = counts.waitlisted;
+  document.getElementById('count-denied').textContent     = counts.denied;
   document.getElementById('count-skip').textContent       = counts.skip;
   document.title = counts.new > 0 ? `(${counts.new}) Mattifest` : 'Mattifest';
 }

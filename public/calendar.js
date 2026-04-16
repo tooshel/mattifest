@@ -60,7 +60,7 @@ function parseTimeRange(str) {
 
 // ── Calendar ──────────────────────────────────────────────────────────────────
 let allParties    = [];
-const ALL_STATES  = ['new', 'interested', 'registered', 'confirmed', 'skip'];
+const ALL_STATES  = ['new', 'interested', 'registered', 'confirmed', 'waitlisted', 'denied', 'skip'];
 let activeFilters = new Set(ALL_STATES);
 
 function renderCalendar() {
@@ -79,7 +79,7 @@ function renderCalendar() {
   }).filter(Boolean);
 
   // Count per state for filter badges
-  const counts = { all: allEvs.length, new: 0, interested: 0, registered: 0, confirmed: 0, skip: 0 };
+  const counts = { all: allEvs.length, new: 0, interested: 0, registered: 0, confirmed: 0, waitlisted: 0, denied: 0, skip: 0 };
   for (const e of allEvs) counts[e.state] = (counts[e.state] || 0) + 1;
 
   // Filter bar — each button independently toggleable
@@ -187,6 +187,8 @@ function renderCalendar() {
     <span class="cal-legend-item ln-interested">Interested</span>
     <span class="cal-legend-item ln-registered">Registered</span>
     <span class="cal-legend-item ln-confirmed">Confirmed</span>
+    <span class="cal-legend-item ln-waitlisted">Waitlisted</span>
+    <span class="cal-legend-item ln-denied">Denied</span>
     <span class="cal-legend-item ln-skip">Skip</span>
   </div>`;
 

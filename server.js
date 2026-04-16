@@ -75,6 +75,125 @@ app.delete("/api/push/subscribe", async (req, res) => {
   }
 });
 
+// ── Geocoding (Nominatim/OpenStreetMap, no API key required) ─────────────────
+
+// Append city context so Nominatim can find venue-only names like "Skyfall Lounge"
+const GEO_CONTEXT = process.env.GEOCODE_CONTEXT || 'Las Vegas, NV, USA';
+
+// Known Las Vegas hotels/landmarks — sorted longest-first to avoid "Wynn" matching before "Wynn Las Vegas"
+const LV_HOTELS = [
+  'Mandalay Bay', 'MGM Grand', 'Aria Resort & Casino', 'Aria Resort', 'Aria',
+  'Bellagio', 'Park MGM', 'Vdara', 'New York-New York', 'Excalibur', 'Luxor',
+  'Tropicana', 'Caesars Palace', "Harrah's Las Vegas", "Harrah's", "Bally's",
+  'Horseshoe Las Vegas', 'Horseshoe', 'Flamingo', 'The Cromwell', 'Cromwell',
+  'The Cosmopolitan of Las Vegas', 'Cosmopolitan', 'The LINQ Hotel', 'LINQ Hotel', 'LINQ',
+  'The Venetian Resort', 'Venetian', 'The Palazzo', 'Palazzo',
+  'Wynn Las Vegas', 'Wynn Hotel', 'Wynn', 'Encore at Wynn', 'Encore',
+  'Treasure Island', 'Resorts World Las Vegas', 'Resorts World',
+  'The Mirage', 'Mirage', 'Sahara Las Vegas', 'Sahara',
+  'Rio All-Suite', 'Rio', 'Virgin Hotels Las Vegas', 'Virgin Hotels',
+  'Westgate Las Vegas', 'Westgate', 'Golden Nugget', 'Fremont Hotel',
+  'Paris Las Vegas', 'Paris Hotel', 'W Las Vegas', 'W Hotel',
+  'Allegiant Stadium', 'T-Mobile Arena', 'Las Vegas Convention Center',
+].sort((a, b) => b.length - a.length);
+
+function extractHotelFallback(location) {
+  for (const hotel of LV_HOTELS) {
+    if (location.toLowerCase().includes(hotel.toLowerCase())) return hotel;
+  }
+  return null;
+}
+
+// Extract a street address from a concatenated location string
+// e.g. "Dream Racing LV7000 N Las Vegas Blvd" → "7000 N Las Vegas Blvd"
+function extractStreetAddress(location) {
+  const m = location.match(/\d+\s+(?:[NSEWnsew]\s+)?[A-Za-z][A-Za-z0-9\s]+(?:Blvd|Ave|St|Rd|Ln|Dr|Way|Pkwy|Cir|Ct|Pl)\.?(?:\s|$)/i);
+  return m ? m[0].trim() : null;
+}
+
+async function nominatimFetch(query) {
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`;
+  const res = await fetch(url, {
+    headers: { 'User-Agent': 'Mattifest/1.0 (personal conference party tracker)' },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) { console.warn(`[geo] HTTP ${res.status}: ${query}`); return null; }
+  const data = await res.json();
+  return data.length ? data[0] : null;
+}
+
+async function geocodeLocation(location) {
+  const withCtx = (s) => s.toLowerCase().includes('las vegas') ? s : `${s}, ${GEO_CONTEXT}`;
+  const seen = new Set();
+  const candidates = [];
+
+  const push = (s) => { if (s && !seen.has(s)) { seen.add(s); candidates.push(s); } };
+
+  // 1. Full string + context
+  push(withCtx(location));
+
+  // 2. Comma-separated hotel part (e.g. "Border Grill, Mandalay Bay" → "Mandalay Bay")
+  const commaIdx = location.indexOf(',');
+  if (commaIdx > 0) push(withCtx(location.slice(commaIdx + 1).trim()));
+
+  // 3. Street address extracted from concatenated string (e.g. "Dream Racing LV7000 N Las Vegas Blvd")
+  const addr = extractStreetAddress(location);
+  if (addr) push(withCtx(addr));
+
+  // 4. Known hotel/landmark name extracted from concatenated string (e.g. "Border GrillMandalay Bay")
+  const hotel = extractHotelFallback(location);
+  if (hotel) push(withCtx(hotel));
+
+  for (let i = 0; i < candidates.length; i++) {
+    if (i > 0) await new Promise(r => setTimeout(r, 1100)); // Nominatim rate limit between retries
+    const hit = await nominatimFetch(candidates[i]);
+    if (hit) {
+      console.log(`[geo] ✓ ${location} → ${hit.lat}, ${hit.lon} (${hit.display_name.split(',')[0]})`);
+      return { lat: parseFloat(hit.lat), lng: parseFloat(hit.lon) };
+    }
+  }
+
+  console.warn(`[geo] No result: ${location}`);
+  return null;
+}
+
+let geocodeRunning = false;
+
+async function geocodeNewParties() {
+  if (geocodeRunning) return;
+  geocodeRunning = true;
+  try {
+    const rows = await db.getUngeocoded();
+    if (!rows.length) return;
+    console.log(`[geo] Geocoding ${rows.length} parties…`);
+    let ok = 0;
+    for (const { id, location } of rows) {
+      const coords = await geocodeLocation(location);
+      if (coords) {
+        await db.updateLatLng(id, coords.lat, coords.lng);
+        ok++;
+      }
+      await new Promise(r => setTimeout(r, 1100)); // Nominatim: max 1 req/sec
+    }
+    console.log(`[geo] Done: ${ok}/${rows.length} geocoded`);
+  } catch (err) {
+    console.error('[geo] Error:', err.message);
+  } finally {
+    geocodeRunning = false;
+  }
+}
+
+let lastGeocode = 0;
+app.post('/api/geocode', async (_req, res) => {
+  const now = Date.now();
+  if (geocodeRunning) return res.status(429).json({ error: 'Already running' });
+  if (now - lastGeocode < 60_000) return res.status(429).json({ error: 'Rate limited — wait a minute' });
+  lastGeocode = now;
+  const rows = await db.getUngeocoded();
+  res.json({ queued: rows.length });
+  geocodeNewParties(); // run in background
+});
+
 // Manual scrape trigger — rate-limited to once per 5 minutes
 let lastManualScrape = 0;
 if (process.env.NODE_ENV !== "production") {
@@ -126,6 +245,9 @@ async function runScrapeJob() {
   if (newParties.length > 0) {
     await sendPushNotifications(newParties);
   }
+
+  // Geocode any new parties that have a location but no coordinates (background)
+  geocodeNewParties();
 
   return { added: newParties.length, updated, total: parties.length };
 }
@@ -190,7 +312,11 @@ cron.schedule("0 * * * *", async () => {
 
 const PORT = process.env.PORT || 3000;
 
-db.cleanupUtmUrls().catch(err => console.error('[startup] UTM cleanup failed:', err.message));
+(async () => {
+  await db.runMigrations().catch(err => console.error('[startup] Migration failed:', err.message));
+  db.cleanupUtmUrls().catch(err => console.error('[startup] UTM cleanup failed:', err.message));
+  geocodeNewParties(); // geocode any existing parties missing coords
+})();
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`\nMattifest running → http://localhost:${PORT}`);

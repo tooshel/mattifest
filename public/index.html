@@ -15,6 +15,7 @@
     <a href="/" class="logo">🎉 matti<span>fest</span></a>
     <nav class="header-nav">
       <a href="/calendar.html" class="nav-link">Calendar</a>
+      <a href="/map.html" class="nav-link">Map</a>
       <a href="/profile.html" class="nav-link">Profile</a>
       <button id="themeToggle" class="theme-btn" title="Toggle light/dark mode"></button>
       <button id="bellBtn" class="bell-btn" title="Enable push notifications">🔔</button>
@@ -39,6 +40,12 @@
       </button>
       <button class="filter-btn" data-filter="confirmed">
         Confirmed <span class="badge confirmed" id="count-confirmed">0</span>
+      </button>
+      <button class="filter-btn" data-filter="waitlisted">
+        Waitlisted <span class="badge waitlisted" id="count-waitlisted">0</span>
+      </button>
+      <button class="filter-btn" data-filter="denied">
+        Denied <span class="badge denied" id="count-denied">0</span>
       </button>
       <button class="filter-btn" data-filter="skip">
         Skip <span class="badge skip" id="count-skip">0</span>

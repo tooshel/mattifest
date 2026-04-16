@@ -8,7 +8,9 @@ CREATE TABLE IF NOT EXISTS parties (
     host            TEXT,
     listed_date     TEXT,
     first_seen_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    last_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    last_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    lat             NUMERIC(9,6),
+    lng             NUMERIC(9,6)
 );
 
 CREATE INDEX IF NOT EXISTS idx_parties_first_seen ON parties (first_seen_at DESC);

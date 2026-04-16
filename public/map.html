@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Map · Mattifest</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="/" class="logo">🎉 matti<span>fest</span></a>
+    <nav class="header-nav">
+      <a href="/" class="nav-link">← Events</a>
+      <a href="/calendar.html" class="nav-link">Calendar</a>
+      <a href="/profile.html" class="nav-link">Profile</a>
+      <button id="themeToggle" class="theme-btn" title="Toggle light/dark mode"></button>
+    </nav>
+  </div>
+</header>
+
+<main class="map-page-main">
+  <div class="map-toolbar">
+    <div class="map-toolbar-row" id="mapDayFilters"></div>
+    <div class="map-toolbar-row">
+      <div class="cal-filters" id="mapFilters" style="margin:0"></div>
+      <button id="geocodeBtn" class="map-geocode-btn" title="Geocode parties that are missing coordinates">Geocode Missing</button>
+      <span class="map-status" id="mapStatus">Loading…</span>
+    </div>
+  </div>
+  <div id="map"></div>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/map.js"></script>
+</body>
+</html>

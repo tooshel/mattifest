@@ -59,6 +59,23 @@ export async function countSubscriptions() {
   return parseInt(rows[0].count, 10);
 }
 
+// Run on startup to add any new columns that didn't exist yet
+export async function runMigrations() {
+  await pool.query(`ALTER TABLE parties ADD COLUMN IF NOT EXISTS lat NUMERIC(9,6)`);
+  await pool.query(`ALTER TABLE parties ADD COLUMN IF NOT EXISTS lng NUMERIC(9,6)`);
+}
+
+export async function getUngeocoded() {
+  const { rows } = await pool.query(
+    `SELECT id, location FROM parties WHERE lat IS NULL AND location IS NOT NULL AND location != ''`
+  );
+  return rows;
+}
+
+export async function updateLatLng(id, lat, lng) {
+  await pool.query('UPDATE parties SET lat = $1, lng = $2 WHERE id = $3', [lat, lng, id]);
+}
+
 export async function cleanupUtmUrls() {
   const { rows } = await pool.query(`SELECT id, url FROM parties WHERE url LIKE '%utm_%'`);
   let cleaned = 0;
